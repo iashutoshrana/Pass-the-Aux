@@ -8,6 +8,7 @@ import PlayerArea from "./components/PlayerArea";
 import NowPlaying from "./components/NowPlaying";
 import QueueSidebar from "./components/QueueSidebar";
 import SearchSongs from "./SearchSongs";
+import Footer from "./components/Footer";
 
 function App() {
   const party = useParty();
@@ -77,6 +78,9 @@ function App() {
           />
         </div>
       )}
+
+      {/* Footer visible on both Home and Room screens */}
+      <Footer />
     </div>
   );
 }
