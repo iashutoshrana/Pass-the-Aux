@@ -70,6 +70,13 @@ async function saveRoom(roomId) {
   }
 }
 
+// save every party now (used when the server is told to shut down)
+async function saveAllRooms() {
+  const ids = Object.keys(rooms);
+  await Promise.all(ids.map((id) => saveRoom(id)));
+  console.log(`Saved ${ids.length} rooms ✅`);
+}
+
 // every 10 minutes, remove rooms nobody has touched for ROOM_TTL_MS
 function startCleanup() {
   setInterval(async () => {
@@ -89,4 +96,11 @@ function startCleanup() {
   }, 10 * 60 * 1000);
 }
 
-module.exports = { rooms, connectDB, loadRooms, saveRoom, startCleanup };
+module.exports = {
+  rooms,
+  connectDB,
+  loadRooms,
+  saveRoom,
+  saveAllRooms,
+  startCleanup,
+};

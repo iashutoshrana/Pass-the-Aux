@@ -16,15 +16,18 @@ const joinFails = new Map(); // ip -> [timestamps of wrong room codes]
 // The visitor's address. Behind a proxy (Render) the real address is added to
 // X-Forwarded-For by the proxy. We count from the END of that list, because
 // anything a visitor writes themselves can only appear at the start.
-function clientIp(socket) {
-  const header = socket.handshake.headers["x-forwarded-for"];
+function ipFromHeaders(headers, directAddress) {
+  const header = headers["x-forwarded-for"];
   if (typeof header === "string" && header.trim()) {
     const parts = header.split(",").map((p) => p.trim()).filter(Boolean);
     const index = Math.max(0, parts.length - TRUST_PROXY_HOPS);
     if (parts[index]) return parts[index];
   }
-  return socket.handshake.address || "unknown";
+  return directAddress || "unknown";
 }
+
+const clientIp = (socket) =>
+  ipFromHeaders(socket.handshake.headers, socket.handshake.address);
 
 const isLoopback = (ip) =>
   ip === "::1" || ip === "127.0.0.1" || ip === "::ffff:127.0.0.1";
@@ -68,4 +71,10 @@ setInterval(() => {
   for (const ip of [...joinFails.keys()]) recent(joinFails, ip, MINUTE);
 }, 10 * MINUTE).unref();
 
-module.exports = { clientIp, allowRoomCreation, joinBlocked, noteFailedJoin };
+module.exports = {
+  ipFromHeaders,
+  clientIp,
+  allowRoomCreation,
+  joinBlocked,
+  noteFailedJoin,
+};

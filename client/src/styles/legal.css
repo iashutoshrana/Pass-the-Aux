@@ -1,5 +1,6 @@
-/* Consent screen and the Terms / Privacy footer. */
+/* Consent screen and the Terms / Privacy box at the bottom of every page. */
 
+/* ---------- consent screen ---------- */
 .consent-wrap {
   max-width: 560px;
   margin: 0 auto;
@@ -26,8 +27,7 @@
   margin-bottom: 8px;
 }
 
-.consent-card a,
-.legal-footer a {
+.consent-card a {
   color: #c4a1ff;
 }
 
@@ -41,17 +41,67 @@
   padding: 14px;
 }
 
+/* ---------- box at the bottom of the page ---------- */
+/* .app-container is position: relative with a minimum height of the screen, so
+   the box sits at the bottom of the screen on short pages and at the end of
+   the content on long ones. The spacer stops content from sliding under it. */
+.legal-spacer {
+  height: 120px;
+}
+
 .legal-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  padding: 0 12px;
+  display: flex;
+  justify-content: center;
+  z-index: 50; /* above any background artwork */
+}
+
+.legal-box {
+  background: rgba(13, 13, 26, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 14px;
+  padding: 12px 16px;
   text-align: center;
-  margin: 40px 0 8px;
-  font-size: 0.75rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
-.legal-footer a {
-  margin: 0 10px;
-  opacity: 0.7;
+.legal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
-.legal-footer a:hover {
-  opacity: 1;
+.legal-btn {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f3e8ff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.legal-btn:hover {
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(168, 85, 247, 0.2);
+  transform: translateY(-1px);
+}
+
+.legal-note {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.legal-note a {
+  color: #c4a1ff;
 }

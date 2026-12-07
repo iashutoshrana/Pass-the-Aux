@@ -1,9 +1,20 @@
 // All settings and constants live here. Reads .env once.
 require("dotenv").config();
 
+function parseOrigins(value) {
+  const list = String(value || "")
+    .split(",")
+    .map((item) => item.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  return list.length ? list : "*";
+}
+
 module.exports = {
   PORT: process.env.PORT || 5000,
-  CLIENT_URL: process.env.CLIENT_URL || "*",
+  // Websites allowed to talk to this server: set CLIENT_URL to your site's
+  // address, or several addresses separated by commas. Trailing slashes are
+  // ignored. If it is not set, every website is allowed (fine for testing only).
+  CLIENT_ORIGINS: parseOrigins(process.env.CLIENT_URL),
   MONGODB_URI: process.env.MONGODB_URI,
 
   SPOTIFY_CLIENT_ID: process.env.SPOTIFY_CLIENT_ID,
