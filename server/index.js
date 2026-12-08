@@ -16,25 +16,20 @@ const {
   saveAllRooms,
   startCleanup,
 } = require("./roomStore");
-const { initSpotify } = require("./services/spotify");
+
 const { ipFromHeaders } = require("./limits");
 const searchRoutes = require("./routes/search");
 const registerSockets = require("./sockets");
 
 // ---- tell the owner about missing settings (never prints the values) ----
-const REQUIRED_ENV = [
-  "MONGODB_URI",
-  "SPOTIFY_CLIENT_ID",
-  "SPOTIFY_CLIENT_SECRET",
-  "YOUTUBE_API_KEY",
-];
+const REQUIRED_ENV = ["MONGODB_URI", "YOUTUBE_API_KEY"];
 const missing = REQUIRED_ENV.filter((name) => !process.env[name]);
 if (missing.length) {
   console.error(`Missing environment variables: ${missing.join(", ")}`);
 }
 if (CLIENT_ORIGINS === "*") {
   console.warn(
-    "CLIENT_URL is not set: any website can use this server. Set it to your site's address before going live."
+    "CLIENT_URL is not set: any website can use this server. Set it to your site's address before going live.",
   );
 }
 
@@ -58,14 +53,17 @@ app.use(cors({ origin: CLIENT_ORIGINS }));
 app.get("/health", (req, res) => {
   res.json({
     status: "ok",
-    database: mongoose.connection.readyState === 1 ? "connected" : "not connected",
+    database:
+      mongoose.connection.readyState === 1 ? "connected" : "not connected",
   });
 });
 
 // Only while checking the visitor-address settings after deploying:
 // set DEBUG_IP=true, open /debug/ip, then remove the setting again.
 if (process.env.DEBUG_IP === "true") {
-  console.warn("DEBUG_IP is on: /debug/ip is public. Turn it off after checking.");
+  console.warn(
+    "DEBUG_IP is on: /debug/ip is public. Turn it off after checking.",
+  );
   app.get("/debug/ip", (req, res) => {
     res.json({
       detected: ipFromHeaders(req.headers, req.socket.remoteAddress),
@@ -89,7 +87,6 @@ registerSockets(io);
 // start-up work
 connectDB().then(loadRooms);
 startCleanup();
-initSpotify();
 
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
@@ -110,7 +107,10 @@ async function shutdown(signal) {
 
   try {
     // save every party first, but never wait more than 5 seconds for the database
-    await Promise.race([saveAllRooms(), new Promise((r) => setTimeout(r, 5000))]);
+    await Promise.race([
+      saveAllRooms(),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
     io.close(); // disconnects everyone: their browsers reconnect by themselves
     await mongoose.disconnect();
   } catch (err) {
@@ -124,7 +124,10 @@ process.on("SIGINT", () => shutdown("SIGINT"));
 
 // last-resort logging so a stray error is never silent
 process.on("unhandledRejection", (reason) =>
-  console.error("Unhandled promise rejection ❌", reason && reason.message ? reason.message : reason)
+  console.error(
+    "Unhandled promise rejection ❌",
+    reason && reason.message ? reason.message : reason,
+  ),
 );
 process.on("uncaughtException", (err) => {
   console.error("Uncaught error ❌", err);

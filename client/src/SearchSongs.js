@@ -4,8 +4,8 @@ import { socket } from "./socket";
 
 const SERVER_URL = process.env.REACT_APP_SERVER_URL || "http://localhost:5000";
 
-const MIN_CHARS = 1; // start searching from the first character
-const DEBOUNCE_MS = 300;
+const MIN_CHARS = 3; // start searching from the first character
+const DEBOUNCE_MS = 900;
 const MAX_RESULTS = 4;
 
 function SearchSongs({ roomId, queue }) {

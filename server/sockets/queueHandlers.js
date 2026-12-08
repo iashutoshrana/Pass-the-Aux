@@ -7,25 +7,26 @@ const {
   publicQueue,
   voterIdOf,
 } = require("../roomLogic");
-const spotify = require("../services/spotify");
-const resolver = require("../services/videoResolver");
+const youtube = require("../services/youtube");
 const {
   MAX_QUEUE,
   MAX_SONGS_PER_PERSON,
   ADD_COOLDOWN_MS,
-  SPOTIFY_ID,
 } = require("../config");
 
-const pendingAdds = new Set(); // "roomId:spotifyId" lookups in progress
+const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/; // a YouTube video id
+
+const pendingAdds = new Set(); // "roomId:videoId" lookups in progress
 
 module.exports = function queueHandlers(io, socket) {
-  // The client sends only a Spotify id. The server fetches the real title,
-  // artist and thumbnail from Spotify, then finds the YouTube video.
+  // The client sends only an id (a YouTube video id, still named "spotifyId"
+  // so the client code needs no changes). The server fetches the real title,
+  // artist and thumbnail from YouTube itself.
   socket.on("add-song", async (payload) => {
     const { roomId, spotifyId } = payload || {};
     const room = rooms[roomId];
     if (!room || !socket.rooms.has(roomId)) return;
-    if (!SPOTIFY_ID.test(spotifyId || "")) return;
+    if (!VIDEO_ID.test(spotifyId || "")) return;
 
     const fail = (message) => socket.emit("add-error", { spotifyId, message });
     const adder = voterIdOf(socket);
@@ -48,14 +49,18 @@ module.exports = function queueHandlers(io, socket) {
     pendingAdds.add(key);
 
     try {
-      const track = await spotify.getTrack(spotifyId);
-      const videoId = await resolver.resolveVideoId(spotifyId, track);
-      if (!videoId) return fail("Couldn't find this song on YouTube");
+      const track = await youtube.getTrack(spotifyId); // spotifyId is now the video id
+      if (!track) return fail("This video can't be played here");
+      const videoId = spotifyId;
 
       // the room may have changed while we were waiting: check again
       if (!rooms[roomId]) return;
       if (room.queue.length >= MAX_QUEUE) return fail("The queue is full");
-      if (room.queue.some((s) => s.videoId === videoId || s.spotifyId === spotifyId))
+      if (
+        room.queue.some(
+          (s) => s.videoId === videoId || s.spotifyId === spotifyId,
+        )
+      )
         return fail("Already in the queue");
       if (mine() >= MAX_SONGS_PER_PERSON) return fail(tooMany);
 
@@ -79,12 +84,18 @@ module.exports = function queueHandlers(io, socket) {
       io.to(roomId).emit("update-queue", publicQueue(room.queue));
       await saveRoom(roomId);
     } catch (err) {
-      console.error("Add song error ❌:", err.isQuota ? "quota used up" : err.message);
-      if (err.isQuota) {
-        fail("YouTube daily limit reached, try again later");
-      } else {
-        fail("Couldn't add that song, try again");
-      }
+      const reason = err.response?.data?.error?.errors?.[0]?.reason;
+      const isQuota =
+        reason === "quotaExceeded" || reason === "dailyLimitExceeded";
+      console.error(
+        "Add song error ❌:",
+        isQuota ? "quota used up" : err.message,
+      );
+      fail(
+        isQuota
+          ? "YouTube daily limit reached, try again later"
+          : "Couldn't add that song, try again",
+      );
     } finally {
       pendingAdds.delete(key);
     }
