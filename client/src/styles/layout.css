@@ -30,3 +30,157 @@
     0 0 0 1px rgba(168, 85, 247, 0.1);
   background: #000;
 }
+
+/* --- ROOM HEADER (laptop look = same as the original) --- */
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.room-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  min-width: 0;
+}
+
+.room-code {
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 1px;
+  word-break: break-all;
+}
+
+.room-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge-host {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.room-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skip-count {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.pill-btn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pill-primary {
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.15);
+  color: var(--primary);
+}
+.pill-primary:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.3);
+}
+.pill-primary:disabled {
+  background: rgba(168, 85, 247, 0.08);
+  color: rgba(168, 85, 247, 0.5);
+  cursor: not-allowed;
+}
+
+.pill-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+}
+.pill-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* phones only: header becomes a card, buttons share a row */
+@media (max-width: 600px) {
+  .room-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+  }
+  .room-actions .pill-btn {
+    flex: 1;
+    min-height: 44px;
+  }
+  .skip-count {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* --- HOME SCREEN --- */
+.home-tagline {
+  margin: 0 0 22px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.join-row {
+  display: flex;
+  gap: 10px;
+}
+.join-row .input-glow {
+  min-width: 0;
+}
+@media (max-width: 400px) {
+  .join-row {
+    flex-direction: column;
+  }
+  .join-row .btn-primary {
+    width: 100%;
+  }
+}

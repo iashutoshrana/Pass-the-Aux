@@ -36,6 +36,10 @@ export default function HomeScreen({
           textAlign: "center",
         }}
       >
+        <p className="home-tagline">
+          Everyone adds songs. The crowd votes. The best vibe plays.
+        </p>
+
         <button
           className="btn-primary"
           style={{ width: "100%", fontSize: "1rem", padding: "16px" }}
@@ -71,7 +75,7 @@ export default function HomeScreen({
           />
         </div>
 
-        <div style={{ display: "flex", gap: "10px" }}>
+        <div className="join-row">
           <input
             className="input-glow"
             style={{ flex: 1 }}

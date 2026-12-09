@@ -1,25 +1,20 @@
 /* Phone and tablet layout. Must be imported LAST so it can override the rest.
-   The order of the four blocks below matters, so keep it as it is. */
+   Everything here only applies on screens 900px wide or smaller. */
 
-/* --- MOBILE RESPONSIVE --- */
 @media (max-width: 900px) {
   .room-layout {
     grid-template-columns: 1fr;
   }
-
   .queue-sidebar {
     position: static;
     max-height: 300px;
   }
-
   .player-frame {
     max-height: 260px;
   }
-
   .title {
     font-size: 2rem;
   }
-
   .results-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
@@ -29,20 +24,16 @@
   .app-container {
     padding: 16px 12px;
   }
-
   .title {
     font-size: 1.6rem;
     margin-bottom: 20px;
   }
-
   .glass-card {
     padding: 20px;
   }
 }
 
-/* ---------- Mobile layout ---------- */
 @media (max-width: 900px) {
-  /* one column instead of two */
   .room-layout {
     display: flex !important;
     flex-direction: column !important;
@@ -56,7 +47,7 @@
     box-sizing: border-box;
   }
 
-  /* order on phones: header, player, search, then the queue below */
+  /* order on phones: header, player, now playing, search, then the queue */
   .room-header {
     order: 1;
     flex-wrap: wrap;
@@ -64,33 +55,31 @@
   }
   .player-frame {
     order: 2;
-  }
-  .search-container {
-    order: 3;
-    margin-top: 16px;
-  }
-
-  /* player keeps a 16:9 shape instead of a fixed desktop height */
-  .player-frame {
     height: auto !important;
     aspect-ratio: 16 / 9;
     min-height: 0 !important;
   }
+  .now-playing {
+    order: 3;
+  }
+  .search-container {
+    order: 4;
+    margin-top: 16px;
+  }
 
-  /* smaller title */
   .title {
     font-size: 2rem !important;
     margin: 16px 0 !important;
   }
-
-  /* QR card centred in its column */
   .qr-section {
     margin: 0 auto 16px !important;
+  }
+  .app-container {
+    min-height: 100dvh;
   }
 }
 
 @media (max-width: 600px) {
-  /* search box and button stack */
   .search-input-group {
     flex-direction: column;
     gap: 10px;
@@ -98,8 +87,6 @@
   .search-input-group .btn-primary {
     width: 100%;
   }
-
-  /* 2 results per row, scrollable so they don't push the page down */
   .results-grid {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
@@ -107,13 +94,9 @@
     max-height: 420px;
     overflow-y: auto;
   }
-
-  /* 16px inputs stop iPhones from zooming in when you tap the box */
   .input-glow {
     font-size: 16px !important;
   }
-
-  /* easier to tap */
   .btn-primary,
   .btn-exit,
   .add-btn-small {
@@ -121,5 +104,288 @@
   }
   .song-card button {
     padding: 8px 12px !important;
+  }
+}
+
+/* phones only: no hover, so always show the add button on result cards */
+@media (hover: none) and (max-width: 900px) {
+  .result-overlay {
+    opacity: 1;
+    align-items: flex-end;
+    padding-bottom: 8px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 60%);
+  }
+  .result-card:hover,
+  .song-card:hover {
+    transform: none;
+  }
+}
+/* ---------- Phone order (laptop is not affected) ----------
+   Title -> QR -> Room header -> Search -> Player -> Now playing
+   -> Up Next -> Terms (footer) */
+/* ---------- Phone order (laptop is not affected) ----------
+   Title -> QR -> Room header -> Search -> Player -> Now playing
+   -> Up Next -> Terms (footer) */
+@media (max-width: 900px) {
+  .room-layout {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+    overflow-x: hidden;
+  }
+
+  .main-stage,
+  .queue-sidebar {
+    display: contents !important;
+  }
+
+  /* every item now sits directly in the column: keep it inside the screen */
+  .room-layout > *,
+  .main-stage > *,
+  .queue-sidebar > * {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .queue-sidebar > * {
+    order: 6;
+  }
+  .queue-sidebar > .qr-section {
+    order: 1;
+    width: auto;
+    margin: 0 auto !important;
+  }
+  .room-header {
+    order: 2;
+  }
+  .search-container {
+    order: 3;
+    margin-top: 0;
+  }
+  .player-frame {
+    order: 4;
+  }
+  .now-playing {
+    order: 5;
+  }
+
+  /* long titles must cut off with "..." instead of stretching the page */
+  .song-card,
+  .song-info,
+  .now-playing-title,
+  .song-title {
+    min-width: 0;
+  }
+  .song-card {
+    max-width: 100%;
+  }
+
+  /* keep space under the last song so the footer never covers it */
+  .app-container {
+    padding-bottom: 24px;
+  }
+}
+/* ---------- Phone look: compact, like the design mockup ---------- */
+@media (max-width: 900px) {
+  /* search: results slide sideways instead of stacking */
+  .search-container {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .search-input-group {
+    flex-direction: row !important;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .search-input-group .btn-primary {
+    width: auto !important;
+    padding: 0 18px;
+  }
+  .results-grid {
+    display: flex !important;
+    grid-template-columns: none !important;
+    gap: 10px !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .results-grid .result-card {
+    flex: 0 0 150px;
+    scroll-snap-align: start;
+  }
+
+  /* room header: one compact row, no extra card */
+  .room-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    padding: 0 2px !important;
+    background: none !important;
+    border: none !important;
+    gap: 8px;
+  }
+  .room-title {
+    font-size: 0.85rem;
+    gap: 4px 6px;
+  }
+  .room-badges {
+    gap: 4px;
+  }
+  .badge-host,
+  .badge-live {
+    font-size: 0.55rem;
+    padding: 2px 7px;
+  }
+  .room-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .room-header .room-actions .pill-btn {
+    flex: none;
+    min-height: 0;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+  }
+  .skip-count {
+    display: none;
+  }
+
+  /* now playing text can wrap on phones */
+  .now-playing-title {
+    white-space: normal;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .now-playing-artist {
+    font-size: 0.75rem;
+  }
+
+  /* Up Next: one card with slim rows */
+  .queue-list {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .queue-list h3 {
+    font-size: 0.85rem;
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--glass-border);
+    text-transform: none;
+    letter-spacing: 0.3px;
+  }
+  .queue-list .song-card {
+    align-items: center;
+    padding: 8px;
+    margin-bottom: 6px;
+  }
+  .queue-list .thumbnail {
+    width: 60px;
+    height: 42px;
+  }
+  /* title and fire count on the left, VOTE button on the right */
+  .queue-list .song-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .queue-list .song-meta {
+    display: contents;
+  }
+  .queue-list .song-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .queue-list .song-votes {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .queue-list .vote-btn {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    min-height: 0;
+  }
+}
+/* ---------- Narrow phones: cleaner header + search that fits ---------- */
+@media (max-width: 480px) {
+  /* ROOM HEADER: title, then badges, then two equal buttons */
+  .room-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 16px !important;
+  }
+  .room-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 1rem;
+  }
+  .room-code {
+    word-break: normal; /* stop "3mps7 / z" splitting */
+    white-space: nowrap;
+    font-size: 1.05rem;
+    letter-spacing: 1.5px;
+  }
+  .room-badges {
+    gap: 6px;
+  }
+  .badge-host,
+  .badge-live {
+    font-size: 0.65rem;
+    padding: 3px 9px;
+  }
+  .room-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .room-header .room-actions .pill-btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+  .skip-count {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* SEARCH: input shrinks, button never gets cut */
+  .search-container {
+    padding: 14px !important;
+  }
+  .search-container h3 {
+    font-size: 1.05rem !important;
+    margin-bottom: 12px !important;
+  }
+  .search-input-group {
+    flex-direction: row !important;
+    gap: 8px !important;
+  }
+  .search-input-group .input-glow {
+    flex: 1 1 0;
+    min-width: 0; /* the key fix: lets the input shrink */
+    padding: 12px 14px;
+  }
+  .search-input-group .btn-primary {
+    flex: 0 0 auto;
+    width: auto !important;
+    padding: 0 16px !important;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
 }
