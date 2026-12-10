@@ -63,6 +63,7 @@ function App() {
               hasPlayed={party.hasPlayed}
               onStart={party.startParty}
               onExit={party.leaveParty}
+              isHost={party.isHost}
             />
 
             <NowPlaying song={party.currentSong} />

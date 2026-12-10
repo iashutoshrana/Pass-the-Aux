@@ -15,18 +15,25 @@ const publicQueue = (queue) => queue.map(publicSong);
 const voterIdOf = (socket) => socket.data.clientId || socket.id;
 
 // current song + how many seconds into it we are right now
+// current song + how many seconds into it we are right now
 function withPosition(room) {
   if (!room.currentSong) return null;
   if (!room.startedAt) room.startedAt = Date.now();
+  const position = room.paused
+    ? room.pausedPosition || 0
+    : Math.max(0, (Date.now() - room.startedAt) / 1000);
   return {
     ...publicSong(room.currentSong),
-    position: Math.max(0, (Date.now() - room.startedAt) / 1000),
+    position,
+    paused: !!room.paused,
   };
 }
 
 function setCurrent(room, song) {
   room.currentSong = song;
   room.startedAt = song ? Date.now() : 0;
+  room.paused = false; // a new song always starts playing
+  room.pausedPosition = 0;
   room.skipVoters = []; // skip votes belong to one song only
 }
 
@@ -34,7 +41,7 @@ function setCurrent(room, song) {
 function sortQueue(room) {
   const cur = room.currentSong?.videoId;
   room.queue.sort(
-    (a, b) => (b.videoId === cur) - (a.videoId === cur) || b.votes - a.votes
+    (a, b) => (b.videoId === cur) - (a.videoId === cur) || b.votes - a.votes,
   );
 }
 

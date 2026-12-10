@@ -19,6 +19,7 @@ export default function PlayerArea({
   currentSong,
   partyStarted,
   hasPlayed,
+  isHost,
   onStart,
   onExit,
 }) {
@@ -27,7 +28,9 @@ export default function PlayerArea({
   if (currentSong && !partyStarted) {
     content = <JoinOverlay song={currentSong} onStart={onStart} />;
   } else if (currentSong) {
-    content = <SyncedPlayer song={currentSong} roomId={roomCode} />;
+    content = (
+      <SyncedPlayer song={currentSong} roomId={roomCode} isHost={isHost} />
+    );
   } else {
     content = (
       <div style={centered}>
